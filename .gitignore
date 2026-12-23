@@ -1,0 +1,6 @@
+.build/
+Goldie.app/
+dist/
+backup-*/
+*.tgz
+.DS_Store
