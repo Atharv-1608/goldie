@@ -36,27 +36,17 @@ function meadow(cv, dog, width, start) {
         h.animate([{ opacity: 0, transform: 'translateY(12px) scale(.5)' }, { opacity: 1, offset: .25 }, { opacity: 0, transform: `translateY(-70px)` }], { duration: calm() ? 1 : 1400, delay: i * 130, fill: 'both' }).onfinish = () => h.remove();
       }
     },
-    throwTo(x, y) {
-      box.querySelector('.ball')?.remove();
-      const b = document.createElement('img'), side = x > dog.x ? -1 : 1; b.className = 'ball'; b.alt = '';
-      b.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop stop-color='%23f1fb86'/%3E%3Cstop offset='1' stop-color='%23b5d62a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='20' cy='20' r='19' fill='url(%23g)'/%3E%3Cpath d='M6 7c9 7 9 19 0 26M34 7c-9 7-9 19 0 26' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E";
-      b.style.left = x + 'px'; b.style.top = y + 'px'; box.append(b);
-      const at = (dx, dy, turn, offset, easing) => ({ transform: `translate(${side * dx}px,${-dy}px) rotate(${side * turn}deg)`, offset, easing });
-      b.animate([at(230, 210, 520, 0, 'cubic-bezier(.5,0,.9,.5)'), at(130, 0, 330, .34, 'cubic-bezier(.1,.6,.5,1)'), at(85, 70, 220, .5, 'cubic-bezier(.5,0,.9,.5)'), at(45, 0, 120, .67, 'cubic-bezier(.1,.6,.5,1)'), at(27, 18, 70, .77, 'cubic-bezier(.5,0,.9,.5)'), at(12, 0, 30, .87, 'ease-out'), at(0, 0, 0, 1)], { duration: calm() ? 1 : 1700 });
-      dog.goTo(x); this.go();
-    },
   };
 }
 
-// The first screen: click the grass for a ball, click Goldie for a hello.
+// The first screen: click Goldie to say hi.
 {
   const dog = new Dog(.4, 0, 900), box = $('top');
   const m = meadow($('field'), dog, W => Math.max(300, Math.min(500, W * .34)), W => W > 820 ? .56 : .3); let last = performance.now();
   box.addEventListener('click', e => {
     if (e.target.closest('a,button')) return;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; last = performance.now();
-    if (m.hit(x, y)) { m.hearts(); dog.target = null; dog.wake(); dog.rest(); if (dog.act === 'sit') { dog.elapsed = 0; dog.time = 5; } m.go(); }
-    else if (y > r.height - $('field').offsetHeight * .8) (document.querySelector('.tip')?.remove(), m.throwTo(x, Math.min(r.height - 26, Math.max(r.height - $('field').offsetHeight * .42, y))));
+    if (m.hit(x, y)) { m.hearts(); dog.wake(); dog.rest(); if (dog.act === 'sit') { dog.elapsed = 0; dog.time = 5; } m.go(); }
   });
   // A nap after a quiet minute, and up again when the pointer moves.
   setInterval(() => { if (performance.now() - last > 60000 && !dog.napping && dog.pose !== 'lie') dog.nap(); }, 5000);

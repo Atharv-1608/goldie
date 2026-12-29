@@ -3,7 +3,7 @@ class Dog {
   constructor(scale, low, high) {
     this.scale(scale); this.low = low; this.high = high;
     this.x = (low + high) / 2; this.right = true;
-    this.elapsed = 0; this.sleepAfter = Infinity; this.held = false; this.napping = false; this.target = null;
+    this.elapsed = 0; this.sleepAfter = Infinity; this.held = false; this.napping = false;
     this.sit(1.2);
   }
   /** The artwork is 1120 wide; one loop of the walk covers 621 and the sitting dog is 89 ahead of the middle. */
@@ -16,11 +16,10 @@ class Dog {
   move(d) { this.x = Math.min(this.high, Math.max(this.low, this.x + (this.right ? d : -d))); }
   sit(time) { this.set('sit', 73); this.dir = 1; this.elapsed = 0; this.time = time; }
 
-  nap() { if (this.act === 'lie' || this.act === 'sleep') return; this.napping = true; this.target = null; this.rest(); }
+  nap() { if (this.act === 'lie' || this.act === 'sleep') return; this.napping = true; this.rest(); }
   wake() { this.napping = false; if (this.act === 'lie' || this.act === 'sleep') this.act = 'wake'; }
   hold() { this.held = true; this.wake(); this.rest(); }
   release() { this.held = false; this.elapsed = 0; this.time = .6; }
-  goTo(x) { this.target = Math.min(this.high, Math.max(this.low, x)); this.wake(); this.rest(); if (this.act === 'sit') { this.elapsed = 0; this.time = .5; } }
   rest() {
     if (this.act === 'walk') this.left = Math.min(this.left, 39 - this.place);
     else if (this.act === 'up') { this.turns = false; this.place = Math.min(73, this.place); this.act = 'down'; }
@@ -38,7 +37,7 @@ class Dog {
       case 'down': {
         const s = Math.min(n, 73 - this.place), far = p => p < 4 ? (p - 4) * .012 : 75 / 621 * (1 - (1 - Math.min(1, (p - 4) / 23)) ** 2);
         this.move((far(this.place + s) - far(this.place)) * this.stride); this.place += s;
-        if (this.place >= 72.99) { this.sit(this.between(4, 9)); this.arrived?.(); }
+        if (this.place >= 72.99) { this.sit(this.between(4, 9)); }
         break;
       }
       case 'sit':
@@ -59,7 +58,7 @@ class Dog {
         this.move((next * next - this.place * this.place) / 36 * .045 * this.stride); this.place = next;
         if (next === 6) {
           const most = Math.max(1, this.loops(this.right));
-          this.set('walk', 3); this.gone = 0; this.left = Math.min(most, this.plan || 2 + Math.floor(Math.random() * 5)) * 39 - 3; this.plan = 0;
+          this.set('walk', 3); this.gone = 0; this.left = Math.min(most, 2 + Math.floor(Math.random() * 5)) * 39 - 3;
           if (this.held || this.napping) this.rest();
         }
         break;
@@ -77,12 +76,8 @@ class Dog {
   }
   leave() {
     const r = this.loops(true), l = this.loops(false);
-    let right = Math.random() * (r + l) < r;
-    if (this.target !== null) {
-      const gap = this.target - this.frontX; this.target = null; right = gap > 0;
-      this.plan = Math.round((Math.abs(gap) - .15 * this.stride) / this.stride);
-      if (this.plan < 1 || !(right ? r : l)) { this.plan = 0; this.sit(6); this.arrived?.(); return; }
-    } else if (!(r + l)) return this.sit(5);
+    if (!(r + l)) return this.sit(5);
+    const right = Math.random() * (r + l) < r;
     this.turns = right !== this.right; this.act = 'up';
   }
 }

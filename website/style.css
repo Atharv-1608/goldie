@@ -30,8 +30,6 @@ h1{font-size:clamp(100px,16vw,210px);font-weight:900;letter-spacing:-.07em;line-
 .clear{background:#0f438c80;border:1px solid #ffffff59}.clear:hover{background:#0f438cb3}
 .blue{background:var(--blue);color:#fff}.blue:hover{background:#17539f}
 .small{margin-top:12px;font-size:15px;font-weight:500}
-.tip{position:absolute;z-index:1;right:max(5vw,18px);bottom:calc(var(--wide)*.045);padding:7px 13px;border-radius:99px;background:#fffffff0;color:var(--ink);font-size:14px;font-weight:600;pointer-events:none}
-.ball{position:absolute;z-index:2;width:30px;height:30px;margin:-30px 0 0 -15px;pointer-events:none}
 .heart{position:absolute;z-index:5;width:24px;margin-left:-12px;pointer-events:none}
 
 .mac{--dock:74px;position:relative;height:clamp(500px,46vw,590px);margin-top:44px;border-radius:20px;overflow:hidden;border:10px solid #17191f;box-shadow:0 24px 60px #15233a33;background:url(art/meadow.webp) 60% 100%/1500px auto no-repeat,linear-gradient(#2f80e6,#96d0fc 80%);color:#1b2433;user-select:none}
