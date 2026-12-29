@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goldie for Mac</title>
+<meta name="claude:search" content="Landing page for Goldie, a desktop dog for the Mac. A real-looking golden retriever walks through a sunny meadow under a blue sky; visitors throw a ball, try a pretend Mac desktop with water and break reminders, read about privacy, follow three steps to open the app, and download it as a zip. Desktop pet, screen companion.">
+<meta name="description" content="Have a Goldie on your Mac who does absolutely nothing. Free download. Everything stays on your Mac.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="art/icon.png">
+<link rel="preload" as="image" href="art/meadow.webp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="meadow hero" id="top">
+  <nav class="wrap">
+    <a class="logo" href="#top"><img src="art/icon.png" alt="" width="36" height="36">Goldie</a>
+    <a href="#desktop">On your Mac</a><a href="#privacy">Privacy</a><a href="#open">How to open it</a>
+  </nav>
+  <div class="wrap">
+    <h1>Goldie</h1>
+    <p class="lead">Have a Goldie on your Mac who does absolutely nothing. Just like a real one.</p>
+    <p class="small">Free. 45 MB zip. For macOS 11 or later.</p>
+    <div class="get">
+      <a class="btn white" data-get href="https://github.com/Atharv-1608/goldie/releases/download/v1.3/Goldie-1.3.zip"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg>Download for Mac</a>
+      <a class="btn clear" href="#open">How to open it</a>
+    </div>
+  </div>
+  <canvas id="field" role="img" aria-label="Goldie, a golden retriever, walking through a sunny meadow"></canvas>
+  <div class="blades" aria-hidden="true"></div>
+  <p class="tip">Throw a ball on the grass</p>
+</header>
+
+<section id="desktop">
+  <div class="wrap">
+    <h2>A dog on your desktop, just above the Dock</h2>
+    <p class="lead">Goldie walks about behind your windows, sits down, and naps when you leave. The only job is reminding you to drink water and take a break.</p>
+    <div class="mac" id="mac">
+      <div class="bar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><i></i>
+        <button id="paw" aria-expanded="false" aria-controls="menu" aria-label="Goldie menu"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.3" cy="6.2" rx="2.4" ry="3.2"/><ellipse cx="14.7" cy="6.2" rx="2.4" ry="3.2"/><ellipse cx="19" cy="11" rx="2.3" ry="3"/><path d="M12 11.2c-3.4 0-6.2 3.6-6.2 6.4 0 2 1.4 2.9 3 2.9 1.3 0 2-.6 3.2-.6s1.9.6 3.2.6c1.6 0 3-.9 3-2.9 0-2.8-2.8-6.4-6.2-6.4z"/></svg></button>
+        <time id="clock"></time></div>
+      <div class="menu" id="menu" hidden>
+        <label>Goldie<input type="checkbox" role="switch" id="on" checked></label>
+        <button id="nap">Take a Nap</button>
+        <button id="remind">Show a Reminder Now</button>
+        <div class="size" role="group" aria-label="Size"><button data-size=".16">Small</button><button data-size=".24" aria-pressed="true">Medium</button><button data-size=".34">Large</button></div>
+      </div>
+      <div class="win"><header><i></i><i></i><i></i><b>To do</b></header>
+        <ul><li class="done">Open laptop</li><li>Reply to that email</li><li>Finish the slides</li><li>Stop watching the dog</li></ul></div>
+      <canvas id="real" role="img" aria-label="Goldie walking above the Dock"></canvas>
+      <div class="pop" id="pop" hidden><div class="scene"><b id="popT">Water time!</b><span id="popD">Take a few sips.</span>
+        <button class="dark" id="done" data-hover="I drank!"><img class="prop" id="prop" src="art/popup-glass.png" alt=""><span>Done</span></button></div><em></em></div>
+      <div class="dock" aria-hidden="true"><i style="--c:#3a82e0"></i><i style="--c:#fff"></i><i style="--c:#74bc4e"></i><i style="--c:#e5603a"></i><i style="--c:#ffd23f"></i><i style="--c:#5aa7d6"></i></div>
+    </div>
+    <p class="cap">Try it. Press Done on the reminder, or click the paw in the menu bar.</p>
+    <dl>
+      <div><dt>45 minutes</dt><dd>between water and break reminders. Pick your own time, or turn them off.</dd></div>
+      <div><dt>5 idle minutes</dt><dd>and Goldie lies down for a nap. Touch the mouse and Goldie gets up again.</dd></div>
+      <div><dt>1 switch</dt><dd>in the menu bar. Off means no dog and no reminders.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sun" id="privacy">
+  <div class="wrap">
+    <div>
+      <h2>Goldie stays on your Mac. So does everything else.</h2>
+      <ul>
+        <li><b>No internet</b>Goldie has no way to go online, so nothing about you can be sent to anyone.</li>
+        <li><b>No account</b>No sign-up, no email, no ads and no tracking. Download it and it's yours.</li>
+        <li><b>No access to your files</b>Apple's app sandbox keeps Goldie away from your files and other apps. It never asks for a permission.</li>
+        <li><b>No reading over your shoulder</b>Goldie can't see your screen or what you type. It only knows how long your Mac has been idle, to time its naps.</li>
+      </ul>
+    </div>
+    <img src="art/sitting.webp" alt="Goldie sitting and looking at you" loading="lazy">
+  </div>
+</section>
+
+<section id="open">
+  <div class="wrap">
+    <h2>How to open Goldie the first time</h2>
+    <p class="lead">Your Mac will stop Goldie once, because Apple hasn't checked this app yet. These three steps let it in. You only do this once.</p>
+    <ol>
+      <li><div class="pic"><span class="file"><img src="art/icon.png" alt="" width="84" height="84">Goldie</span><svg viewBox="0 0 40 20" width="40" height="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h32M27 3l8 7-8 7"/></svg><span class="file"><svg viewBox="0 0 72 60" width="88" height="74" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h16l7 8h29a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#1f66c9"/><path d="M4 22h64v28a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#8cc8ff"/></svg>Applications</span></div>
+        <h3>Unzip and move it</h3><p>Open the zip in your Downloads folder, then drag Goldie into Applications.</p></li>
+      <li><div class="pic"><div class="alert"><img src="art/icon.png" alt="" width="46" height="46"><b>“Goldie” Not Opened</b><span>Apple could not verify it.</span><u>Done</u></div></div>
+        <h3>Open it, then press Done</h3><p>Double-click Goldie. When the warning appears, press <b>Done</b>. Don't press Move to Trash.</p></li>
+      <li><div class="pic"><div class="alert set"><b>Privacy &amp; Security</b><span>“Goldie” was blocked to protect your Mac.</span><u>Open Anyway</u></div></div>
+        <h3>Press Open Anyway</h3><p>Open <b>System Settings</b>, choose <b>Privacy &amp; Security</b> and scroll down. Press <b>Open Anyway</b> and enter your Mac password.</p></li>
+    </ol>
+    <div class="help">
+      <p><b>Can't see Open Anyway?</b>It shows for about an hour after you try to open Goldie. Double-click Goldie again, then look once more. <a href="https://support.apple.com/en-us/102445">Apple's own guide</a> has pictures too.</p>
+      <p><b>Want Goldie gone?</b>Click the paw in the menu bar and choose Quit Goldie. Then drag the app to the Trash.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="meadow">
+  <div class="wrap">
+    <div><h2>Shh. Goldie is napping.</h2>
+      <div class="get"><a class="btn white" data-get href="https://github.com/Atharv-1608/goldie/releases/download/v1.3/Goldie-1.3.zip">Download for Mac</a></div></div>
+    <nav aria-label="Footer"><a href="#desktop">On your Mac</a><a href="#privacy">Privacy</a><a href="#open">How to open it</a></nav>
+    <nav aria-label="More"><a href="https://github.com/Atharv-1608/goldie/releases">All versions</a><a href="https://github.com/Atharv-1608/goldie">See the code</a><a href="#top">Back to top</a></nav>
+  </div>
+  <canvas id="bed" role="img" aria-label="Goldie asleep in the grass"></canvas>
+  <div class="blades" aria-hidden="true"></div>
+</footer>
+
+<dialog id="next" aria-labelledby="nextT">
+  <img src="art/icon.png" alt="" width="72" height="72">
+  <h2 id="nextT">Goldie is on the way</h2>
+  <p id="mac-only" hidden>Goldie only runs on a Mac. Open this page on yours to use it.</p>
+  <p>It's going to your Downloads folder. When it arrives:</p>
+  <ol><li>Open the zip and drag Goldie into Applications.</li><li>Double-click Goldie, then press <b>Done</b> on the warning.</li><li>In System Settings, open Privacy &amp; Security, scroll down and press <b>Open Anyway</b>.</li></ol>
+  <div><a class="btn blue" href="#open" id="show">Show me with pictures</a><button class="btn" id="close">Close</button></div>
+</dialog>
+
+<script src="art/frames.js"></script>
+<script src="dog.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
