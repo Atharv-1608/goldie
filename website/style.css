@@ -42,11 +42,6 @@ h1{font-size:clamp(100px,16vw,210px);font-weight:900;letter-spacing:-.07em;line-
 .size{gap:4px}.size button{flex:1;height:36px;border-radius:7px;font-size:14px}.size [aria-pressed=true]{background:#3a82e0;color:#fff}
 #on{appearance:none;width:44px;height:26px;margin:0;border-radius:13px;background:#a9a6ad;cursor:pointer;transition:background .2s}
 #on::before{content:"";display:block;width:22px;height:22px;margin:2px;border-radius:50%;background:#fff;transition:transform .2s}#on:checked{background:#2f9e55}#on:checked::before{transform:translateX(18px)}
-.win{position:absolute;z-index:2;left:6%;bottom:116px;width:min(330px,56%);height:min(270px,52%);border-radius:13px;background:#fdfcfa;box-shadow:0 14px 40px #0006;overflow:hidden}
-.win header{display:flex;gap:7px;align-items:center;height:36px;padding:0 13px;background:#ebe8ea;font-size:14px}
-.win i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.win i+i{background:#febc2e}.win i+i+i{background:#28c840}.win header b{margin-left:8px}
-.win li{padding:10px 16px 10px 44px;border-bottom:1px solid #0001;font-size:15px;position:relative}
-.win li::before{content:"";position:absolute;left:16px;top:13px;width:16px;height:16px;border:2px solid #9a94a3;border-radius:50%}.win .done{color:#746e7c;text-decoration:line-through}.win .done::before{background:#9a94a3}
 #real{position:absolute;left:0;bottom:var(--dock);z-index:1;will-change:transform}
 .reminding #real{z-index:4}.off #real,.off .pop{visibility:hidden}
 .dock{position:absolute;z-index:3;bottom:9px;left:50%;transform:translateX(-50%);display:flex;gap:9px;padding:8px;border-radius:19px;background:#ffffffb8;border:1px solid #ffffffcc}
@@ -99,7 +94,6 @@ dialog>div{display:flex;flex-wrap:wrap;gap:10px}dialog .btn{min-height:48px;font
   #desktop dl,#open ol,.sun .wrap,.sun ul,.help{grid-template-columns:minmax(0,1fr)}#open ol{gap:44px}
   .sun .wrap{gap:36px}.sun img{width:min(64%,270px)}
   .bar span{display:none}.dock i{width:36px;height:36px}.mac{--dock:66px;border-width:7px}
-  .win{height:190px;bottom:auto;top:52px;left:12px;width:55%}
   footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div{grid-column:1/-1}footer{padding-bottom:calc(var(--wide)*.24)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
