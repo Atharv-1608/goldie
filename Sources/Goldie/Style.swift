@@ -2,12 +2,6 @@ import AppKit
 
 /// The look shared by the welcome window and the reminder bubble.
 enum Style {
-    static let ink = color(0x15233A)
-    static let gold = color(0xF6B32D)
-    static let onGold = color(0x2D1A05)
-    static let surface = color(0xFFFFFF, dark: 0x262B55)
-    static let text = color(0x1B2433, dark: 0xF3EFFF)
-    static let quietText = color(0x5B6472, dark: 0xBDB9D6)
 
     static func font(_ size: CGFloat, _ weight: NSFont.Weight) -> NSFont { .systemFont(ofSize: size, weight: weight) }
 
@@ -16,6 +10,19 @@ enum Style {
         label.font = font(size, weight)
         label.textColor = color
         return label
+    }
+
+    /// White text with a soft shadow, readable on the pictures.
+    static func shadedLabel(_ string: String, _ size: CGFloat, _ weight: NSFont.Weight) -> NSTextField {
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
+        shadow.shadowBlurRadius = 3
+        shadow.shadowOffset = CGSize(width: 0, height: -1)
+        let lines = NSMutableParagraphStyle()
+        lines.lineSpacing = 3
+        return NSTextField(labelWithAttributedString: NSAttributedString(string: string, attributes: [
+            .font: font(size, weight), .foregroundColor: NSColor.white, .shadow: shadow, .paragraphStyle: lines,
+        ]))
     }
 
     static func color(_ light: Int, dark: Int? = nil) -> NSColor {
@@ -34,36 +41,34 @@ extension NSAppearance {
 
 /// The pictures for the welcome window and the reminders.
 enum Picture: String, CaseIterable {
-    case day = "meadow-day", night = "meadow-night", title, drop, bone
+    case day = "meadow-day", night = "meadow-night", title
+    case popupDay = "popup-day", popupNight = "popup-night", glass = "popup-glass", treat = "popup-bone"
 
     func load() -> NSImage? {
         Bundle.main.url(forResource: rawValue, withExtension: "png", subdirectory: "look").flatMap { NSImage(contentsOf: $0) }
     }
 }
 
-/// The water drop or the bone, drawn as a sticker.
-final class Sticker: NSImageView {
-    init(_ picture: Picture, size: CGFloat) {
-        super.init(frame: .zero)
+/// The glass of water or the bone, in sharp pixels, in the middle of its space.
+final class PixelPicture: NSView {
+    private let image: NSImage?
+
+    init(_ picture: Picture, size: CGSize) {
         image = picture.load()
-        imageScaling = .scaleProportionallyUpOrDown
+        super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        widthAnchor.constraint(equalToConstant: size).isActive = true
-        heightAnchor.constraint(equalToConstant: size).isActive = true
+        widthAnchor.constraint(equalToConstant: size.width).isActive = true
+        heightAnchor.constraint(equalToConstant: size.height).isActive = true
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// With a soft shadow, so the white edge also shows on the white bubble.
     override func draw(_ dirtyRect: NSRect) {
-        NSGraphicsContext.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.3)
-        shadow.shadowBlurRadius = 3
-        shadow.shadowOffset = CGSize(width: 0, height: -1)
-        shadow.set()
-        super.draw(dirtyRect)
-        NSGraphicsContext.restoreGraphicsState()
+        guard let image = image, let pixels = image.representations.first else { return }
+        let size = CGSize(width: pixels.pixelsWide * 3, height: pixels.pixelsHigh * 3)
+        NSGraphicsContext.current?.imageInterpolation = .none
+        image.draw(in: CGRect(x: ((bounds.width - size.width) / 2).rounded(), y: ((bounds.height - size.height) / 2).rounded(),
+                              width: size.width, height: size.height))
     }
 }
 
@@ -110,6 +115,56 @@ final class FlatButton: NSButton {
             border.setStroke()
             shape.stroke()
         }
+        let size = label.size()
+        label.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
+    }
+}
+
+/// A dark button with a soft light along its top. Its words can change under the pointer.
+final class DarkButton: NSButton {
+    private(set) var isHovered = false
+    private let words: String
+    private let hoveredWords: String
+    private let fontSize: CGFloat
+    private let onClick: () -> Void
+
+    init(_ title: String, hovered: String? = nil, fontSize: CGFloat = 13.5, onClick: @escaping () -> Void) {
+        words = title
+        hoveredWords = hovered ?? title
+        self.fontSize = fontSize
+        self.onClick = onClick
+        super.init(frame: .zero)
+        self.title = title
+        isBordered = false
+        target = self
+        action = #selector(clicked)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    @objc private func clicked() { onClick() }
+
+    override func mouseEntered(with event: NSEvent) { setHovered(true) }
+    override func mouseExited(with event: NSEvent) { setHovered(false) }
+    func setHovered(_ hovered: Bool) {
+        isHovered = hovered
+        needsDisplay = true
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override var focusRingMaskBounds: NSRect { bounds }
+    override func drawFocusRingMask() { NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).fill() }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 10, yRadius: 10)
+        NSGradient(starting: Style.color(isHighlighted ? 0x1A1A1D : 0x3A3A40), ending: Style.color(0x121214))?
+            .draw(in: shape, angle: isFlipped ? 90 : -90)
+        NSColor.white.withAlphaComponent(0.18).setStroke()
+        shape.stroke()
+        let label = NSAttributedString(string: isHovered ? hoveredWords : words,
+                                       attributes: [.font: Style.font(fontSize, .semibold), .foregroundColor: NSColor.white])
         let size = label.size()
         label.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
     }

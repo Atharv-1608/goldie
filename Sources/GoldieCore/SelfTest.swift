@@ -16,39 +16,47 @@ public func runSelfTest() -> [String] {
         for _ in 0..<Int(seconds / dt) { brain.update(dt: dt, idleSeconds: idle); each() }
     }
 
-    let brain = DogBrain(x: 500, bounds: 130...1300, stride: 55, random: random)
-    var seen = Set<Pose>(), low = brain.x, high = brain.x, walking = 0.0, sitting = 0.0
+    let brain = DogBrain(x: 500, bounds: 130...1300, stride: 149, frontOffset: 21, random: random)
+    var seen = Set<Pose>(), low = brain.x, high = brain.x, walking = 0.0, sitting = 0.0, right = 0.0, jumped = false
+    var last = (x: brain.x, right: brain.facingRight)
     run(brain, 3600) {
         seen.insert(brain.pose); low = min(low, brain.x); high = max(high, brain.x)
-        if brain.activity == .walking { walking += dt }
-        if brain.activity == .sitting { sitting += dt }
+        if brain.activity == .walking { walking += dt; if brain.facingRight { right += dt } }
+        if brain.pose == .sit { sitting += dt }
+        // The dog itself is ahead of the middle of its picture, so turning around must leave it where it was.
+        let front = { (x: Double, right: Bool) in x + (right ? 21 : -21) }
+        if abs(front(brain.x, brain.facingRight) - front(last.x, last.right)) > 6 { jumped = true }
+        last = (brain.x, brain.facingRight)
     }
     check(low >= 130 && high <= 1300, "left the screen: \(low)...\(high)")
     check(high - low > 800, "hardly explored the screen: \(low)...\(high)")
-    check(seen == [.stand, .walk1, .walk2, .sitSide, .sitFront], "unexpected poses: \(seen)")
+    check(seen == [.walk, .sit, .start, .turn], "unexpected poses: \(seen)")
 
-    check(walking > 900 && sitting > 900, "walked \(Int(walking / 36))% and sat \(Int(sitting / 36))% of the time")
+    check(!jumped, "jumped to another place")
+    check(right > walking / 4 && right < walking * 3 / 4, "walked right \(Int(right)) of \(Int(walking)) seconds")
+    check(walking > 700 && sitting > 900, "walked \(Int(walking / 36))% and sat \(Int(sitting / 36))% of the time")
 
     run(brain, 30, idle: 119)
-    check(brain.pose != .sleep, "fell asleep before 2 idle minutes")
+    check(brain.activity != .sleeping, "fell asleep before 2 idle minutes")
     run(brain, 30, idle: 121)
-    check(brain.pose == .sleep, "did not fall asleep after 2 idle minutes")
+    check(brain.activity == .sleeping, "did not fall asleep after 2 idle minutes")
     run(brain, 5)
-    check(brain.pose != .sleep, "did not wake when input came back")
+    check(brain.activity != .sleeping, "did not wake when input came back")
 
     brain.nap()
     run(brain, 30)
-    check(brain.pose == .sleep, "nap did not start, or ended by itself")
+    check(brain.activity == .sleeping, "nap did not start, or ended by itself")
     brain.wake()
     run(brain, 5)
-    check(brain.pose != .sleep, "wake up did not work")
+    check(brain.activity != .sleeping, "wake up did not work")
 
     brain.nap()
     run(brain, 30)
-    brain.hold(.happy)
+    brain.hold()
+    run(brain, 6)
     let heldAt = brain.x
     run(brain, 60, idle: 301)
-    check(brain.pose == .happy && brain.x == heldAt, "did not hold still when called")
+    check(brain.activity == .sitting && brain.x == heldAt, "did not hold still when called")
     brain.release()
     run(brain, 300)
     check(!brain.isHeld && brain.x != heldAt, "did not walk off after being released")

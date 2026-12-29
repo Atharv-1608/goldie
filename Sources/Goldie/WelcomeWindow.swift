@@ -56,13 +56,13 @@ final class WelcomeWindow: NSObject {
         fill(waterMenu, chosen: water)
         fill(restMenu, chosen: rest)
 
-        let intro = words("Your new desktop dog. Goldie walks,\nsits and naps while you work.", 17, .medium)
-        let start = FlatButton("Let Goldie walk", fontSize: 14.5, fill: .white, ink: Style.ink) { [weak self] in self?.accept() }
+        let intro = Style.shadedLabel("Your new desktop dog. Goldie walks,\nsits and naps while you work.", 17, .medium)
+        let start = DarkButton("Let Goldie walk", fontSize: 14.5) { [weak self] in self?.accept() }
         start.keyEquivalent = "\r"
         let notNow = FlatButton("Not now", fontSize: 14.5, fill: Style.color(0x0A2650).withAlphaComponent(0.42), ink: .white,
                                 border: NSColor.white.withAlphaComponent(0.22)) { [weak self] in self?.decline() }
         notNow.keyEquivalent = "\u{1b}"
-        let note = words("Pause or change this any time from the paw in the menu bar.", 12, .medium)
+        let note = Style.shadedLabel("Pause or change this any time from the paw in the menu bar.", 12, .medium)
 
         let meadow = Meadow(frame: CGRect(origin: .zero, size: Self.size))
         func place(_ view: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
@@ -73,8 +73,8 @@ final class WelcomeWindow: NSObject {
         place(intro, Self.left - 2, 184, 340, 50)
         place(start, Self.left, 250, 158, 42)
         place(notNow, Self.left + 168, 250, 96, 42)
-        place(row(.drop, "Water reminder", waterMenu), Self.left, 393, 372, 46)
-        place(row(.bone, "Break reminder", restMenu), Self.left, 444, 372, 46)
+        place(row(.glass, "Water reminder", waterMenu), Self.left, 393, 372, 46)
+        place(row(.treat, "Break reminder", restMenu), Self.left, 444, 372, 46)
         place(note, Self.left - 2, 498, 380, 18)
 
         window.contentView = meadow
@@ -90,36 +90,23 @@ final class WelcomeWindow: NSObject {
         window.center()
     }
 
-    /// White text with a soft shadow, readable on the picture.
-    private func words(_ string: String, _ size: CGFloat, _ weight: NSFont.Weight) -> NSTextField {
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
-        shadow.shadowBlurRadius = 3
-        shadow.shadowOffset = CGSize(width: 0, height: -1)
-        let lines = NSMutableParagraphStyle()
-        lines.lineSpacing = 3
-        return NSTextField(labelWithAttributedString: NSAttributedString(string: string, attributes: [
-            .font: Style.font(size, weight), .foregroundColor: NSColor.white, .shadow: shadow, .paragraphStyle: lines,
-        ]))
-    }
-
     private func row(_ picture: Picture, _ name: String, _ menu: NSPopUpButton) -> NSView {
         let row = Glass()
         // The row is dark in both modes, so its menu needs light text.
         row.appearance = NSAppearance(named: .darkAqua)
-        let sticker = Sticker(picture, size: 32)
+        let icon = PixelPicture(picture, size: CGSize(width: 42, height: 33))
         let label = Style.label(name, 14, .semibold, .white)
         menu.isBordered = false
         menu.font = Style.font(14, .regular)
         menu.setAccessibilityLabel(name)
-        for view in [sticker, label, menu] {
+        for view in [icon, label, menu] {
             view.translatesAutoresizingMaskIntoConstraints = false
             row.addSubview(view)
             view.centerYAnchor.constraint(equalTo: row.centerYAnchor).isActive = true
         }
         NSLayoutConstraint.activate([
-            sticker.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 7),
-            label.leadingAnchor.constraint(equalTo: sticker.trailingAnchor, constant: 6),
+            icon.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 7),
+            label.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 8),
             menu.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -10),
         ])
         return row

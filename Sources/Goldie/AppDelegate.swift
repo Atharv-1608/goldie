@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var welcome: WelcomeWindow?
 
     private var animationTimer: Timer?
+    /// Shows the speech bubble of a reminder, once the dog sits.
+    private var speak: (() -> Void)?
     private var lastFrame = CACurrentMediaTime()
     private var checkTimer: Timer?
     private var lastCheck = CACurrentMediaTime()
@@ -26,9 +28,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var scale: Double { defaults.double(forKey: "scale") }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        defaults.register(defaults: ["scale": 0.24, "sleepMinutes": 2,
+        defaults.register(defaults: ["scale": 0.24, "sleepMinutes": 5,
                                      "waterMinutes": 45, "breakMinutes": 45, "isOn": true])
-        guard let images = loadDogImages() else {
+        guard let files = dogPictureFiles() else {
             let alert = NSAlert()
             alert.messageText = "Goldie's pictures are missing"
             alert.informativeText = "Build the app again with build.sh, then open Goldie.app."
@@ -37,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
 
-        view = DogView(images: images, scale: scale)
+        view = DogView(files: files, scale: scale)
         panel = NSPanel(contentRect: view.frame, styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
         panel.contentView = view
@@ -50,7 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         placeOnDesktop()
 
         let area = walkingArea
-        brain = DogBrain(x: (area.lowerBound + area.upperBound) / 2, bounds: area, stride: Double(DogView.stride) * scale)
+        brain = DogBrain(x: (area.lowerBound + area.upperBound) / 2, bounds: area, stride: Double(DogView.stride) * scale,
+                         frontOffset: Double(DogView.frontOffset) * scale)
         reminders = ReminderClock(water: 0, rest: 0)
         applySettings()
 
@@ -109,13 +112,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// The dog is asleep and fully drawn, so the picture doesn't change.
-    private var isResting: Bool { brain.activity == .sleeping && view.isSettled }
+    private var isResting: Bool { brain.activity == .sleeping }
 
     private var frameInterval: Double {
         // Asleep, one look a second is enough to notice that the user is back.
         if isResting { return 1 }
-        let isCalm = view.isSettled && (brain.activity == .sitting || brain.activity == .standing)
-        let interval = isCalm ? 0.1 : 1.0 / 24
+        // One look for each picture.
+        let interval = 1 / brain.pictureRate
         if #available(macOS 12, *), ProcessInfo.processInfo.isLowPowerModeEnabled { return interval * 2 }
         return interval
     }
@@ -148,10 +151,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // After the Mac sleeps, carry on instead of catching up.
         let dt = min(now - lastFrame, 0.25)
         lastFrame = now
+        let wasResting = isResting
         brain.update(dt: dt, idleSeconds: secondsSinceInput())
-        if !isResting { view.update(brain: brain, dt: dt) }
+        // Skipped only once the dog has been drawn asleep.
+        if !(wasResting && isResting) { view.update(brain: brain) }
         let origin = CGPoint(x: CGFloat(brain.x) - view.frame.width / 2, y: screenArea.minY)
         if panel.frame.origin != origin { panel.setFrameOrigin(origin) }
+        if brain.activity == .sitting, let speak = speak {
+            self.speak = nil
+            speak()
+        }
     }
 
     private func secondsSinceInput() -> Double {
@@ -175,7 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         visitNumber += 1
         let number = visitNumber
         isVisiting = true
-        brain.hold(.happy)
+        brain.hold()
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.orderFrontRegardless()
@@ -187,11 +196,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .rest: (title, detail) = ("Break time!", "Stand up and stretch.")
         case .both: (title, detail) = ("Break time!", "Stretch, and drink some water.")
         }
-        let top = screenArea.minY + view.frame.height * 0.95
-        bubble.show(title, detail, sticker: reminder == .water ? .drop : .bone, at: CGPoint(x: CGFloat(brain.x), y: top),
-                    in: screenArea) { [weak self] in self?.endVisit() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
-            if self?.visitNumber == number { self?.endVisit() }
+        // The dog may still be walking. It speaks once it sits.
+        speak = { [weak self] in
+            guard let self = self else { return }
+            let top = self.screenArea.minY + self.view.frame.height * 0.95
+            self.bubble.show(title, detail, prop: reminder == .water ? .glass : .treat,
+                             at: CGPoint(x: CGFloat(self.brain.frontX), y: top), in: self.screenArea) { [weak self] in self?.endVisit() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+                if self?.visitNumber == number { self?.endVisit() }
+            }
         }
     }
 
@@ -199,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard isVisiting else { return }
         visitNumber += 1
         isVisiting = false
+        speak = nil
         bubble.hide()
         brain.release()
         placeOnDesktop()
@@ -261,7 +275,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = abs(size.scale - scale) < 0.001 ? .on : .off
         }
         addSubmenu(menu, "Size", sizeMenu)
-        addChoices(menu, "Sleep When Idle For", "sleepMinutes", [1, 2, 5, 10])
+        addChoices(menu, "Sleep When Idle For", "sleepMinutes", [1, 2, 5, 10], custom: true)
         add(menu, "About Goldie…", #selector(showWelcome))
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Goldie", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -338,7 +352,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let field = NSTextField(frame: CGRect(x: 0, y: 0, width: 80, height: 24))
         field.integerValue = max(1, defaults.integer(forKey: key))
         let alert = NSAlert()
-        alert.messageText = key == "waterMinutes" ? "Minutes between water reminders" : "Minutes between break reminders"
+        switch key {
+        case "waterMinutes": alert.messageText = "Minutes between water reminders"
+        case "breakMinutes": alert.messageText = "Minutes between break reminders"
+        default: alert.messageText = "Minutes without activity before Goldie sleeps"
+        }
         alert.informativeText = "Enter a number from 1 to 480."
         alert.accessoryView = field
         alert.addButton(withTitle: "Save")
@@ -380,8 +398,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         view.setScale(scale)
         panel.setContentSize(view.frame.size)
         brain.stride = Double(DogView.stride) * scale
+        brain.frontOffset = Double(DogView.frontOffset) * scale
         brain.setBounds(walkingArea)
-        view.update(brain: brain, dt: 0)
+        view.update(brain: brain)
         drawFrame()
     }
 
@@ -418,13 +437,16 @@ func minutesName(_ minutes: Int) -> String {
     minutes == 0 ? "Off" : minutes == 1 ? "1 Minute" : "\(minutes) Minutes"
 }
 
-func loadDogImages() -> [Pose: CGImage]? {
-    var images: [Pose: CGImage] = [:]
-    for pose in Pose.allCases {
-        guard let url = Bundle.main.url(forResource: pose.rawValue, withExtension: "png", subdirectory: "dog"),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-        images[pose] = image
+func loadImage(_ url: URL) -> CGImage? {
+    CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) }
+}
+
+/// Every picture of the dog by name, or nil if one is missing.
+func dogPictureFiles() -> [String: URL]? {
+    var files: [String: URL] = [:]
+    for name in dogPictures.values.joined() {
+        guard let file = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "dog") else { return nil }
+        files[name] = file
     }
-    return images
+    return files
 }

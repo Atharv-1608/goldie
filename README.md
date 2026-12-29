@@ -6,7 +6,8 @@ Intel Mac or on older macOS versions yet.
 Build with `./build.sh`, then open `Goldie.app`. The zip to share is in `dist`. The paw icon in the menu bar has the controls.
 
 - Asks before it first appears on your desktop.
-- Walks and sits on the desktop, behind your app windows, and sleeps, completely still, after 2 idle minutes.
+- Trots left and right just above the Dock, behind your app windows, slows down, turns to you and sits.
+- Lies down and sleeps, completely still, when the Mac has been idle for 5 minutes. You can choose any time from 1 to 480 minutes.
 - Comes to the front only for a water or break reminder. Both come every 45 minutes unless you change them.
 - Has one switch at the top of the paw menu. Off means no dog and no reminders.
 
