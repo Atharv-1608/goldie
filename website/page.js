@@ -60,6 +60,19 @@ function meadow(cv, dog, width, start) {
   const box = $('bed').parentElement; box.addEventListener('click', e => { const r = box.getBoundingClientRect(); if (e.target.closest('a') || !dog.still || !m.hit(e.clientX - r.left, e.clientY - r.top)) return; m.hearts(); dog.wake(); m.go(); setTimeout(() => { dog.nap(); m.go(); }, 3500); });
 }
 
+// On a phone: the share sheet, which has AirDrop on an iPhone, or a copied link where there is no share sheet.
+for (const b of document.querySelectorAll('[data-share]')) {
+  const link = document.querySelector('link[rel=canonical]').href, apple = /iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
+  const say = t => { const was = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = was; }, 2500); };
+  if (navigator.share) b.textContent = apple ? 'AirDrop or share' : 'Share the link';
+  b.addEventListener('click', async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Goldie for Mac', url: link });
+      else { await navigator.clipboard.writeText(link); say('Copied'); }
+    } catch (e) { if (e.name !== 'AbortError') say(link.replace(/^https:\/\/|\/$/g, '')); }
+  });
+}
+
 // After the download click, say what to do next.
 {
   const next = $('next');

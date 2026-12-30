@@ -24,6 +24,8 @@ nav a{text-decoration:none;padding:9px 0}nav a:hover{text-decoration:underline;t
 h1{font-size:clamp(100px,16vw,210px);font-weight:900;letter-spacing:-.07em;line-height:.95;margin-left:-.045em;padding-top:clamp(4px,2vh,28px)}
 .hero .lead{font-size:clamp(20px,2vw,25px);font-weight:500;line-height:1.35;max-width:27ch;margin-top:18px}
 .get{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.send{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.send .btn{min-width:min(100%,240px)}
+.on-phone,html:not(.phone) .send,.phone .on-mac,.phone .get{display:none}.phone .on-phone{display:block}
 .meadow>.wrap{z-index:4}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .white{background:#fff;color:var(--ink);box-shadow:0 6px 20px #0b356d40}.white:hover{transform:translateY(-2px);box-shadow:0 10px 26px #0b356d59}.btn:active{transform:none}
@@ -97,3 +99,4 @@ dialog>div{display:flex;flex-wrap:wrap;gap:10px}dialog .btn{min-height:48px;font
   footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div{grid-column:1/-1}footer{padding-bottom:calc(var(--wide)*.24)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media(max-width:350px){.hero nav a:nth-child(3){display:none}}

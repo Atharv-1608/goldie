@@ -24,6 +24,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+// Phones and tablets can't run Goldie, so they get a way to send the link to a Mac. An iPad says it is a Mac, but has a touch screen.
+if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('phone');
+</script>
 </head>
 <body>
 
@@ -35,7 +39,12 @@
   <div class="wrap">
     <h1>Goldie</h1>
     <p class="lead">Have a Goldie on your Mac who does absolutely nothing. Just like a real one.</p>
-    <p class="small">Free. 45 MB zip. For macOS 11 or later.</p>
+    <p class="small on-mac">Free. 45 MB zip. For macOS 11 or later.</p>
+    <p class="small on-phone">Goldie only lives on Macs. Send yourself the link and open it there.</p>
+    <div class="send">
+      <a class="btn white" href="mailto:?subject=Goldie%20for%20my%20Mac&amp;body=Open%20this%20on%20your%20Mac%20to%20download%20Goldie%2C%20the%20dog%20who%20does%20absolutely%20nothing%3A%0D%0A%0D%0Ahttps%3A//goldie-gamma.vercel.app/%0D%0A"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12.5" rx="2.5"/><path d="M3 6l7 5 7-5"/></svg>Email it to my Mac</a>
+      <button class="btn clear" data-share type="button">Copy the link</button>
+    </div>
     <div class="get">
       <a class="btn white" data-get href="https://github.com/Atharv-1608/goldie/releases/download/v1.3/Goldie-1.3.zip"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg>Download for Mac</a>
       <a class="btn clear" href="#open">How to open it</a>
@@ -110,6 +119,10 @@
 <footer class="meadow">
   <div class="wrap">
     <div><h2>Shh. Goldie is napping.</h2>
+      <div class="send">
+        <a class="btn white" href="mailto:?subject=Goldie%20for%20my%20Mac&amp;body=Open%20this%20on%20your%20Mac%20to%20download%20Goldie%2C%20the%20dog%20who%20does%20absolutely%20nothing%3A%0D%0A%0D%0Ahttps%3A//goldie-gamma.vercel.app/%0D%0A"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12.5" rx="2.5"/><path d="M3 6l7 5 7-5"/></svg>Email it to my Mac</a>
+        <button class="btn clear" data-share type="button">Copy the link</button>
+      </div>
       <div class="get"><a class="btn white" data-get href="https://github.com/Atharv-1608/goldie/releases/download/v1.3/Goldie-1.3.zip">Download for Mac</a></div></div>
     <nav aria-label="Footer"><a href="#desktop">On your Mac</a><a href="#privacy">Privacy</a><a href="#open">How to open it</a></nav>
     <nav aria-label="More"><a href="https://github.com/Atharv-1608/goldie/releases">All versions</a><a href="https://github.com/Atharv-1608/goldie">See the code</a><a href="#top">Back to top</a></nav>
