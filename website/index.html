@@ -28,6 +28,10 @@
 // Phones and tablets can't run Goldie, so they get a way to send the link to a Mac. An iPad says it is a Mac, but has a touch screen.
 if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('phone');
 </script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -88,7 +92,7 @@ if (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (/Mac/.test(
       <h2>Goldie stays on your Mac. So does everything else.</h2>
       <ul>
         <li><b>No internet</b>Goldie has no way to go online, so nothing about you can be sent to anyone.</li>
-        <li><b>No account</b>No sign-up, no email, no ads and no tracking. Download it and it's yours.</li>
+        <li><b>No account</b>The app has no sign-up, no email, no ads and no tracking. This website only counts visits, anonymously.</li>
         <li><b>No access to your files</b>Apple's app sandbox keeps Goldie away from your files and other apps. It never asks for a permission.</li>
         <li><b>No reading over your shoulder</b>Goldie can't see your screen or what you type. It only knows how long your Mac has been idle, to time its naps.</li>
       </ul>
